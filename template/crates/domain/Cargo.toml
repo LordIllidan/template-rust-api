@@ -1,0 +1,16 @@
+[package]
+name = "domain"
+description = "Domain layer: entities, value objects, domain errors and events. No I/O, no frameworks."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+time.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

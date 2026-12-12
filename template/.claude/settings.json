@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.sh\"",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(just:*)",
+      "Bash(cargo build:*)",
+      "Bash(cargo check:*)",
+      "Bash(cargo test:*)",
+      "Bash(cargo clippy:*)",
+      "Bash(cargo fmt:*)",
+      "Bash(cargo run:*)",
+      "Bash(cargo tree:*)",
+      "Bash(cargo metadata:*)",
+      "Bash(cargo llvm-cov:*)",
+      "Bash(cargo deny check:*)",
+      "Bash(cargo machete:*)",
+      "Bash(cargo sqlx prepare:*)",
+      "Bash(rustfmt:*)",
+      "Bash(sqlx migrate add:*)",
+      "Bash(sqlx migrate info:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.copier-answers.yml)",
+      "Edit(./.github/workflows/**)",
+      "Edit(./.sqlx/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Bash(cargo add:*)",
+      "Bash(cargo update:*)",
+      "Bash(cargo install:*)",
+      "Bash(sqlx database drop:*)",
+      "Bash(sqlx database reset:*)",
+      "Bash(sqlx migrate revert:*)"
+    ],
+    "ask": [
+      "Edit(./Cargo.toml)",
+      "Edit(./crates/*/Cargo.toml)",
+      "Edit(./tests/*/Cargo.toml)",
+      "Edit(./Cargo.lock)",
+      "Edit(./clippy.toml)",
+      "Edit(./rustfmt.toml)",
+      "Edit(./deny.toml)",
+      "Edit(./rust-toolchain.toml)",
+      "Edit(./.cargo/**)",
+      "Edit(./migrations/**)",
+      "Edit(./tests/architecture/**)",
+      "Edit(./docs/api/**)",
+      "Edit(./.opengrep/**)",
+      "Edit(./lefthook.yml)",
+      "Edit(./.claude/**)"
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+[env]
+# sqlx query macros are checked against the committed .sqlx/ data (no database needed to build).
+# After changing a query or a migration: `just db-prepare` (needs `just db-up`), commit .sqlx/.
+SQLX_OFFLINE = "true"

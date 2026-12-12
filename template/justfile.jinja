@@ -1,0 +1,116 @@
+# Uniform task interface shared by ALL repos in the system (system wrapper calls these).
+# Requires: just, rustup (toolchain from rust-toolchain.toml), Docker (database, integration tests),
+# cargo-llvm-cov, cargo-deny, cargo-machete (+ sqlx-cli for migrations/.sqlx); `just setup` lists them.
+# Agents: `just check` is the single pass/fail signal. Run it before saying "done".
+
+port := env("PORT", "[[ http_port ]]")
+db_url := "postgres://app:app-local-only@localhost:5432/[[ db_name ]]"
+bin := "[[ project_name ]]"
+# Coverage ignores test code and the thin binary entry point.
+coverage_ignore := "(tests/|/main\\.rs$)"
+
+# List recipes
+default:
+    @just --list
+
+# Toolchain, dependencies, git hooks (lefthook, if installed)
+setup:
+    rustup show active-toolchain
+    cargo fetch --locked
+    sh -c 'for tool in cargo-llvm-cov cargo-deny cargo-machete sqlx; do command -v $tool >/dev/null 2>&1 || echo "missing $tool: cargo install --locked $tool (sqlx: sqlx-cli --no-default-features --features rustls,postgres)"; done'
+    sh -c 'if command -v lefthook >/dev/null 2>&1; then lefthook install; else echo "lefthook not installed: git hooks skipped (https://lefthook.dev)"; fi'
+
+# Run the API against the local database (PORT=[[ http_port + 1 ]] just dev for parallel worktrees). First run: just db-migrate
+dev: db-up
+    DATABASE_URL={{db_url}} PORT={{port}} OUTBOX_ENABLED=true cargo run -p api --bin {{bin}}
+
+# Start / stop the local PostgreSQL (compose.yaml)
+db-up:
+    docker compose up -d --wait db
+
+db-down:
+    docker compose down
+
+# New SQL migration in migrations/, e.g. `just db-migration-add add_due_date`; then `just db-migrate db-prepare`
+db-migration-add name:
+    sqlx migrate add {{name}}
+
+# Apply migrations to the local database (explicit; the service never migrates on startup)
+db-migrate: db-up
+    DATABASE_URL={{db_url}} cargo run -p api --bin {{bin}} -- migrate
+
+# Refresh the compile-time query data (.sqlx/) after changing a query or a migration; commit it
+db-prepare: db-migrate
+    DATABASE_URL={{db_url}} SQLX_OFFLINE=false cargo sqlx prepare --workspace -- --all-targets
+
+# Build everything (warnings are errors in CI) and regenerate docs/api/openapi.json
+build: openapi
+    cargo build --workspace --all-targets --locked
+
+# Write the OpenAPI document generated from code to docs/api/openapi.json (the committed contract)
+openapi:
+    cargo run -q -p api --bin {{bin}} --locked -- openapi docs/api/openapi.json
+
+# Format all Rust files
+fmt:
+    cargo fmt --all
+
+# Format one file (used by the agent PostToolUse hook)
+fmt-file file:
+    rustfmt --edition 2024 "{{file}}"
+
+# Check formatting without changing files
+fmt-check:
+    cargo fmt --all --check
+
+# Clippy (pedantic, banned APIs in clippy.toml) with warnings as errors + unused dependencies
+lint:
+    cargo clippy --workspace --all-targets --locked -- -D warnings
+    cargo machete
+
+# Supply chain: advisories, licenses, banned crates, sources (deny.toml)
+deny:
+    cargo deny --locked check
+
+# Unit tests (domain, use cases with fakes, hosting; no I/O)
+test-unit:
+    cargo test --workspace --lib --locked --exclude architecture-tests
+
+# Architecture, conventions and API standards (docs/api/openapi.json)
+arch:
+    cargo test -p architecture-tests --locked
+
+# Integration tests: real HTTP pipeline + PostgreSQL in Docker (testcontainers)
+test-integration:
+    cargo test -p api --test integration --locked
+
+# All tests with coverage instrumentation (report: just coverage)
+test:
+    cargo llvm-cov clean --workspace
+    cargo llvm-cov --workspace --all-targets --locked --no-report
+
+# Coverage report (coverage/html/index.html) + threshold. Raise it as the code grows; never lower.
+coverage:
+    cargo llvm-cov report --html --output-dir coverage --ignore-filename-regex '{{coverage_ignore}}'
+    cargo llvm-cov report --summary-only --fail-under-lines 80 --ignore-filename-regex '{{coverage_ignore}}'
+
+# Fails when the build changed the committed API contract (docs/api/openapi.json): commit it consciously.
+contract-check:
+    sh -c 'if git rev-parse --git-dir >/dev/null 2>&1; then git diff --exit-code -- docs/api || { echo "docs/api/openapi.json changed: review the API change (breaking?) and commit it."; exit 1; }; else echo "not a git repo: contract drift check skipped"; fi'
+
+# Fast gate for the agent Stop hook: format + clippy + OpenAPI + unit + architecture tests
+check-fast: fmt-check lint openapi test-unit arch
+
+# Full local gate = what CI runs (except the security workflow and the image job)
+check: fmt-check lint deny build test coverage contract-check
+
+# Mutation testing (slow; CI runs it weekly): are the unit tests able to catch real bugs?
+mutation:
+    cargo mutants --package domain --package application --no-shuffle
+
+# Container lint + build + smoke test (needs Docker; CI job `image` runs it too)
+image tag="[[ project_name ]]:local":
+    docker run --rm -i hadolint/hadolint:v2.16.1 < Dockerfile
+    docker build -t {{tag}} .
+    docker run --rm -d -p 8080:8080 -e DATABASE_URL=postgres://unused@localhost/unused --name [[ project_name ]]-smoke {{tag}}
+    sh -c 'for i in $(seq 1 20); do curl -sf http://localhost:8080/healthz/live && break; sleep 1; done; status=$?; docker stop [[ project_name ]]-smoke >/dev/null; exit $status'

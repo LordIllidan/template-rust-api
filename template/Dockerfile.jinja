@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+# Build: cargo-chef caches compiled dependencies in a layer that changes only with Cargo.lock.
+FROM rust:1.100.1-slim-trixie AS chef
+RUN cargo install --locked cargo-chef@0.1.78
+WORKDIR /src
+
+FROM chef AS planner
+COPY . .
+RUN cargo chef prepare --recipe-path recipe.json
+
+FROM chef AS build
+# Queries are checked against the committed .sqlx/ data: no database during the build.
+ENV SQLX_OFFLINE=true
+COPY --from=planner /src/recipe.json recipe.json
+RUN cargo chef cook --release --locked --recipe-path recipe.json -p api
+COPY . .
+RUN cargo build --release --locked -p api --bin [[ project_name ]]
+
+# Runtime: distroless (glibc, CA certificates), no shell, no package manager, non-root user.
+FROM gcr.io/distroless/cc-debian13:nonroot
+WORKDIR /app
+COPY --from=build /src/target/release/[[ project_name ]] /app/[[ project_name ]]
+ENV PORT=8080
+EXPOSE 8080
+# 65532 = the "nonroot" user of the distroless images.
+USER 65532
+ENTRYPOINT ["/app/[[ project_name ]]"]

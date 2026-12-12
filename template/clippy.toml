@@ -1,0 +1,33 @@
+# Banned APIs (equivalent of a banned-symbols list): every entry says what to use instead.
+# Lint levels are in Cargo.toml [workspace.lints]; `just lint` runs clippy with `-D warnings`.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+
+disallowed-methods = [
+  { path = "time::OffsetDateTime::now_utc", reason = "Use the injected Clock (application::abstractions::Clock) so time is testable." },
+  { path = "time::OffsetDateTime::now_local", reason = "Use the injected Clock (UTC) so time is testable.", allow-invalid = true },
+  { path = "time::UtcDateTime::now", reason = "Use the injected Clock so time is testable.", allow-invalid = true },
+  { path = "std::time::SystemTime::now", reason = "Use the injected Clock so time is testable." },
+  { path = "uuid::Uuid::new_v4", reason = "Ids are UUID v7 from the clock time: domain::common::new_id(now).", allow-invalid = true },
+  { path = "uuid::Uuid::now_v7", reason = "Reads the system clock: use domain::common::new_id(now) with the injected Clock." },
+  { path = "std::thread::sleep", reason = "Never block a runtime thread: await the real operation (or tokio::time in background tasks)." },
+  { path = "std::env::var", reason = "Read configuration in api::hosting::settings only (one place, validated at startup)." },
+  { path = "std::env::var_os", reason = "Read configuration in api::hosting::settings only (one place, validated at startup)." },
+  { path = "std::process::exit", reason = "Return an error from main so destructors (telemetry flush) run." },
+  { path = "sqlx::query", reason = "Use the compile-time checked sqlx::query! macros (SQL injection, schema drift)." },
+  { path = "sqlx::query_as", reason = "Use the compile-time checked sqlx::query_as! macro (SQL injection, schema drift)." },
+  { path = "sqlx::query_scalar", reason = "Use the compile-time checked sqlx::query_scalar! macro (SQL injection, schema drift)." },
+  { path = "sqlx::raw_sql", reason = "SQL injection risk: use the sqlx::query! macros; schema changes only via migrations/." },
+  { path = "reqwest::Client::new", reason = "Build one configured client (timeouts) in hosting and share it." },
+]
+
+disallowed-types = [
+  { path = "time::PrimitiveDateTime", reason = "Loses the offset: use time::OffsetDateTime (UTC)." },
+]
+
+disallowed-macros = [
+  { path = "std::println", reason = "Use tracing (structured logs, OpenTelemetry)." },
+  { path = "std::eprintln", reason = "Use tracing (structured logs, OpenTelemetry)." },
+]

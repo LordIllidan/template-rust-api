@@ -1,0 +1,82 @@
+# Workspace: one crate per layer (ARCHITECTURE.md). Crate dependencies enforce the direction
+# Domain <- Application <- Infrastructure / Api; tests/architecture checks what cargo cannot.
+# Versions of third-party crates live ONLY here ([workspace.dependencies]); adding one is a human decision.
+[workspace]
+resolver = "3"
+members = [
+  "crates/domain",
+  "crates/application",
+  "crates/infrastructure",
+  "crates/api",
+  "tests/architecture",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.dependencies]
+domain = { path = "crates/domain" }
+application = { path = "crates/application" }
+infrastructure = { path = "crates/infrastructure" }
+
+async-trait = "0.1.92"
+axum = "0.8.9"
+cargo_metadata = "0.23.1"
+http-body-util = "0.1.5"
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["aws_lc_rs"] }
+opentelemetry = "0.33.1"
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "reqwest-blocking-client", "trace"] }
+opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace"] }
+regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sqlx = { version = "0.9.1", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio", "time", "tls-rustls-aws-lc-rs", "uuid"] }
+syn = { version = "3.0.10", features = ["full", "visit"] }
+testcontainers = "0.29.1"
+thiserror = "2.0.21"
+time = { version = "0.3.55", features = ["formatting", "parsing", "serde"] }
+tokio = { version = "1.54.2", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.7.1", features = ["catch-panic", "trace"] }
+tracing = "0.1.44"
+tracing-opentelemetry = { version = "0.34.0", default-features = false }
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+utoipa = { version = "6.0.0", features = ["time", "uuid"] }
+utoipa-axum = "0.3.0"
+uuid = { version = "1.29.3", features = ["serde", "v7"] }
+validator = { version = "0.21.0", features = ["derive"] }
+
+# Lints for every crate (`[lints] workspace = true`). CI runs clippy with `-D warnings`.
+# Never silence a lint to get green; `#[expect(..., reason = "...")]` only where tests/architecture allows it.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Too noisy for application code; documented choice, not a suppression.
+missing_errors_doc = "allow"
+module_name_repetitions = "allow"
+# Panics and debugging leftovers (allowed in tests via clippy.toml).
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+# Logs go through `tracing` (structured JSON + OpenTelemetry), never stdout/stderr.
+print_stdout = "deny"
+print_stderr = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+disallowed_methods = "deny"
+disallowed_types = "deny"
+disallowed_macros = "deny"
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

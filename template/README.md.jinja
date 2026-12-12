@@ -1,0 +1,31 @@
+# [[ project_name ]]
+
+[[ description ]] (Rust, axum, sqlx, PostgreSQL). Owner: [[ owner ]]. System: [[ system_name ]].
+
+## Start
+
+```sh
+just setup        # toolchain, dependencies, git hooks (lists missing cargo tools)
+just db-migrate   # PostgreSQL in Docker + apply migrations (first run and after new migrations)
+just dev          # API on http://localhost:[[ http_port ]]
+```
+
+Calls to `/api/*` need a bearer token from the identity provider: set `AUTH_AUTHORITY` (issuer URL)
+and `AUTH_AUDIENCE`. Contract: `docs/api/openapi.json` (served at `/openapi/v1.json`). Health:
+`/healthz/live`, `/healthz/ready`.
+
+Configuration (environment): `DATABASE_URL` (required), `PORT`, `AUTH_AUTHORITY`, `AUTH_AUDIENCE`,
+`OUTBOX_ENABLED`, `OUTBOX_POLL_INTERVAL_MS`, `OUTBOX_BATCH_SIZE`, `OUTBOX_MAX_ATTEMPTS`,
+`OTEL_EXPORTER_OTLP_ENDPOINT`, `RUST_LOG`. Deployment runs `[[ project_name ]] migrate` before
+rolling out a new version.
+
+Tools: `cargo install --locked cargo-llvm-cov cargo-deny cargo-machete` and
+`cargo install --locked sqlx-cli --no-default-features --features rustls,postgres` (migrations, `.sqlx/`).
+
+## Quality
+
+`just check` runs what CI runs. See `AGENTS.md` and `docs/references/quality-gates.md`.
+
+## Generated from
+
+Copier template `rust-api`. Update with `copier update --trust`.

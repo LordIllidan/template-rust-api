@@ -1,0 +1,10 @@
+/target/
+coverage/
+lcov.info
+mutants.out/
+mutants.out.old/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/

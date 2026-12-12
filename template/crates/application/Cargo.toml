@@ -1,0 +1,20 @@
+[package]
+name = "application"
+description = "Application layer: use cases (one module per use case) and ports (traits) implemented in infrastructure."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+domain.workspace = true
+thiserror.workspace = true
+time.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

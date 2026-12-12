@@ -1,0 +1,20 @@
+# Git hooks shared by humans and agents. Install: `just setup` (runs `lefthook install` if available).
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: '*.rs'
+      run: rustfmt --edition 2024 --check {staged_files}
+    secrets:
+      # gitleaks is a standalone binary (https://github.com/gitleaks/gitleaks). CI always scans.
+      run: |
+        if command -v gitleaks >/dev/null 2>&1; then
+          gitleaks git --staged --no-banner --redact
+        else
+          echo "gitleaks not installed: skipping local secret scan (CI will scan)"
+        fi
+
+pre-push:
+  commands:
+    check-fast:
+      run: just check-fast

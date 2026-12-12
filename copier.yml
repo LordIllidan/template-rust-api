@@ -1,0 +1,66 @@
+# Copier template: Rust (axum + sqlx) service API with layered crates, PostgreSQL, OpenAPI.
+# Usage:
+#   copier copy --trust <path-or-git-url>/templates/rust-api ./svc-orders
+#   copier update --trust            # inside a generated repo, to pull template improvements
+_min_copier_version: "9.4.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+# Same delimiters as the other templates: {{ }} stays literal (GitHub Actions, just).
+_envops:
+  block_start_string: "[%"
+  block_end_string: "%]"
+  variable_start_string: "[["
+  variable_end_string: "]]"
+  comment_start_string: "[#"
+  comment_end_string: "#]"
+  keep_trailing_newline: true
+
+project_name:
+  type: str
+  help: Repo name (kebab-case), e.g. svc-orders. Also the binary and container name.
+  default: svc-example
+  validator: >-
+    [% if not (project_name | regex_search('^[a-z][a-z0-9-]*[a-z0-9]$')) %]
+    must be kebab-case: lowercase letters, digits and dashes
+    [% endif %]
+
+domain:
+  type: str
+  help: Business domain / bounded context this service owns (e.g. orders, claims)
+  default: "[[ project_name | replace('svc-', '') ]]"
+
+http_port:
+  type: int
+  help: Local HTTP port for `just dev` (each service should get a unique default)
+  default: 5090
+
+db_name:
+  type: str
+  help: PostgreSQL database name (snake_case)
+  default: "[[ project_name | replace('svc-', '') | replace('-', '_') ]]"
+
+owner:
+  type: str
+  help: Owning team (Backstage group / CODEOWNERS), e.g. team-orders
+  default: team-platform
+
+github_org:
+  type: str
+  help: GitHub organization (for CODEOWNERS / catalog links)
+  default: my-org
+
+system_name:
+  type: str
+  help: System this service belongs to (Backstage system / system wrapper repo name)
+  default: my-system
+
+description:
+  type: str
+  help: One-line description
+  default: "[[ domain | capitalize ]] service API"
+
+_exclude:
+  - "copier.yml"
+  - ".git"
+  - "target"
+  - "~*"

@@ -1,0 +1,15 @@
+target/
+.git/
+.github/
+.claude/
+.idea/
+.vscode/
+docs/
+coverage/
+mutants.out/
+*.md
+.env
+.env.*
+# The build image tag pins the same toolchain; keeping the file out avoids a rustup download
+# of the dev components (clippy, llvm-tools) during the image build.
+rust-toolchain.toml

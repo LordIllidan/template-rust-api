@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommits"],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
+  "packageRules": [
+    {
+      "description": "The toolchain moves together: rust-toolchain.toml, the Dockerfile build image and rust-version.",
+      "groupName": "rust toolchain",
+      "matchDepNames": ["rust", "rust-lang/rust"]
+    },
+    {
+      "description": "OpenTelemetry crates must stay on the same minor line.",
+      "groupName": "opentelemetry",
+      "matchPackageNames": ["opentelemetry**", "tracing-opentelemetry"]
+    },
+    {
+      "description": "sqlx: regenerate .sqlx/ (just db-prepare) when the update needs it.",
+      "groupName": "sqlx",
+      "matchPackageNames": ["sqlx**"]
+    },
+    {
+      "description": "Test and analysis tooling: automerge minor/patch when CI is green.",
+      "matchPackageNames": ["testcontainers**", "http-body-util", "cargo_metadata", "syn", "regex"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    }
+  ]
+}
