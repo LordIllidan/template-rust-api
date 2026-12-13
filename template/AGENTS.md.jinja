@@ -66,6 +66,8 @@
 
 ## Handing over to a human (docs/references/change-review.md)
 
+- Work on a branch, never on main: `git switch -c <type>/<short-name>` before the first commit. Push the
+  branch and open a pull request; merging is the human's decision (`gh pr merge` is denied).
 - Before a PR use the `prepare-pr` skill: question the size, self-review per file, then describe every changed
   file, test and risk (`just review-pack`, `just pr-description <file>`; CI checks the same).
 - Asked to review or explain a change: `review-pr` skill (read only, `file:line` evidence for every claim).

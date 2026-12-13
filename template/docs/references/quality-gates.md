@@ -40,6 +40,19 @@
 | CI / container config | zizmor, actionlint, hadolint | PR |
 | Runtime hardening | distroless non-root image, auth required by default, problem details without internals, rustls only | image job, integration tests |
 
+## Enforcement
+
+CI only reports until GitHub blocks the merge. Once per repository a repo admin runs `just protect`
+(`scripts/protect-github.sh`): a ruleset on the default branch with pull requests only, every pull request
+check from `.github/workflows` required on the latest commit, no force-push or deletion and no bypass, plus
+the `approved:<kind>` labels. Re-run it after adding or renaming a workflow job. `just protect 1` also
+requires one approving review (use it as soon as a second person reviews). Rulesets on private repositories
+need GitHub Pro or Team; without them the gates are advisory and only the local hooks below hold.
+
+Locally, the agent cannot commit, push or merge on the default branch (PreToolUse hook
+`.claude/hooks/protect-branch.sh`, `gh pr merge` denied) and lefthook refuses a push to main
+(`scripts/check-push-target.sh`; creating the branch in a new repository is allowed).
+
 ## Agent harness
 
 Gates against "fake green" (edited/skipped tests, suppressions, gate changes, new dependencies, oversized

@@ -40,6 +40,7 @@ Local hooks can be skipped (`--no-verify`); CI cannot, so every rule that matter
 | R14 | Limit automatic fix attempts, then escalate to a human | Stop hook: at most `MAX_FIX_ATTEMPTS` (3) retries per session, then it stops and tells the human |
 | R15 | The agent must not modify the mechanisms that judge it | `.claude/settings.json` (`ask`/`deny`), PreToolUse hook, change policy `gates` rule (`approved:gates`), CODEOWNERS; the agent may not set PR labels (`gh pr edit`/`gh label` denied) |
 | R16 | Turn repeated failures into rules and skills | every gate failure is appended to `.claude/state/gate-failures.log`; skill `improve-gates` turns repeated ones into a deterministic rule first, then updates skills/docs |
+| R17 | Changes reach the default branch only through a reviewed pull request with green checks | PreToolUse hook `protect-branch.sh` (no commit/push/merge on main, no `gh pr merge`), lefthook pre-push `scripts/check-push-target.sh`, GitHub ruleset from `just protect` (required checks, no bypass) |
 
 Unit tests: unit tests (`#[cfg(test)]` modules), integration tests with PostgreSQL.
 

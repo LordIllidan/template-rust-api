@@ -22,6 +22,9 @@ rolling out a new version.
 Tools: `cargo install --locked cargo-llvm-cov cargo-deny cargo-machete` and
 `cargo install --locked sqlx-cli --no-default-features --features rustls,postgres` (migrations, `.sqlx/`).
 
+After the first push, a repo admin runs `just protect` once: GitHub then blocks merges with red checks
+and pushes to main (docs/references/quality-gates.md, Enforcement).
+
 ## Quality
 
 `just check` runs what CI runs. See `AGENTS.md` and `docs/references/quality-gates.md`.

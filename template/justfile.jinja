@@ -120,6 +120,10 @@ image tag="[[ project_name ]]:local":
 policy base="":
     bash scripts/check-change-policy.sh {{base}}
 
+# Make GitHub enforce the gates: pull requests only, required checks, approved:* labels (once, repo admin)
+protect approvals="0":
+    bash scripts/protect-github.sh {{approvals}}
+
 # Review pack for the human reviewer: review-first files, change map by layer, tests (docs/references/change-review.md)
 review-pack base="":
     bash scripts/review-pack.sh {{base}}
