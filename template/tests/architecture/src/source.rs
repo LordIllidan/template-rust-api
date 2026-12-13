@@ -75,6 +75,15 @@ pub fn referenced_paths(file: &syn::File) -> Vec<String> {
     collector.paths
 }
 
+/// Like [`referenced_paths`], for a list of items (e.g. the body of a `mod tests`).
+pub fn referenced_paths_in(items: &[syn::Item]) -> Vec<String> {
+    let mut collector = PathCollector::default();
+    for item in items {
+        collector.visit_item(item);
+    }
+    collector.paths
+}
+
 #[derive(Default)]
 struct PathCollector {
     paths: Vec<String>,

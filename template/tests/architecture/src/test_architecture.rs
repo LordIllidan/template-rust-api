@@ -70,12 +70,7 @@ fn unit_test_violations(forbidden: &[&str]) -> Vec<String> {
         let Some(items) = test_module(&source::parse(&path)) else {
             continue;
         };
-        let module = syn::File {
-            shebang: None,
-            attrs: Vec::new(),
-            items,
-        };
-        for used in source::referenced_paths(&module) {
+        for used in source::referenced_paths_in(&items) {
             let hit = forbidden.iter().any(|name| {
                 used == *name
                     || used.starts_with(&format!("{name}::"))

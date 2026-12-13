@@ -161,7 +161,7 @@ impl TestResponse {
     }
 
     /// Asserts an RFC 9457 problem details response and returns it.
-    pub fn problem(&self, status: StatusCode) -> Value {
+    pub fn assert_problem(&self, status: StatusCode) -> Value {
         assert_eq!(
             self.status,
             status,

@@ -20,7 +20,7 @@ async fn readiness_fails_when_the_database_is_down() {
 
     app.get("/healthz/ready", None)
         .await
-        .problem(StatusCode::SERVICE_UNAVAILABLE);
+        .assert_problem(StatusCode::SERVICE_UNAVAILABLE);
 }
 
 #[tokio::test]
