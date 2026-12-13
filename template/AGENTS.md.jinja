@@ -56,6 +56,7 @@
   untested code; say so in the PR (`approved:characterization`).
 - Never edit, delete, skip or weaken existing tests, and never touch gate configuration, to get green. If a
   test or rule looks wrong, stop and ask a human (the PreToolUse hook and `just policy` enforce this).
+- Tests follow docs/references/test-architecture.md (isolated, deterministic, mirrored, always asserting); `just arch` checks it.
 - Security requirements are tests too (401/403, input validation, tenant isolation): write them test-first.
 - Keep changes small (`just policy` limits the diff size); split larger work into steps of an exec plan.
 - New dependencies need a human: name the package, why, and that it exists and is maintained.

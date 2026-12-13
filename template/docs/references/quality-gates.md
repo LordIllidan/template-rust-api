@@ -44,4 +44,5 @@
 
 Gates against "fake green" (edited/skipped tests, suppressions, gate changes, new dependencies, oversized
 changes, tests that never failed, flaky tests, endless fix loops): [agent-harness.md](agent-harness.md). Material for the human reviewer
-(review pack, PR description, visual QA): [change-review.md](change-review.md).
+(review pack, PR description, visual QA): [change-review.md](change-review.md). Rules for the
+test code itself (isolation, determinism, assertions): [test-architecture.md](test-architecture.md).

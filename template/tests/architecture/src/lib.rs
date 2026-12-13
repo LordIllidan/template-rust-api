@@ -10,4 +10,6 @@ mod layers;
 #[cfg(test)]
 mod source;
 #[cfg(test)]
+mod test_architecture;
+#[cfg(test)]
 mod test_coverage;
