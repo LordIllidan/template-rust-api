@@ -8,6 +8,7 @@ description: Prepare a change for human review before opening or updating a pull
 The agent that wrote the change also prepares what a human needs to verify it
 (docs/references/change-review.md). CI checks the description (`change-review.yml`).
 
+0. **Branch.** Commit on a branch (`git switch -c <type>/<short-name>`), never on main; push the branch.
 1. **Gates first.** `just check`, `just policy`; for new tests `just new-tests`. Do not open a PR on red.
 2. **Question the size.** `just review-pack` prints the change map. If the change is large, first ask:
    is every part needed, is there a simpler way, can it be split into independent PRs? Split rather than

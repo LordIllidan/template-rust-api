@@ -16,6 +16,10 @@ pre-commit:
 
 pre-push:
   commands:
+    branch:
+      # Changes reach main only through a pull request (docs/references/quality-gates.md, Enforcement).
+      use_stdin: true
+      run: bash scripts/check-push-target.sh
     policy:
       # Same deterministic change policy as CI (edited tests, skips, suppressions, gate config, deps, size).
       run: just policy
