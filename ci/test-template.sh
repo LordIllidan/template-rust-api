@@ -64,6 +64,8 @@ run_gates() {
         just check'
   else
     (cd "$OUT/$dir" && cargo fetch --locked && just check)
+    # CI runners have ~14 GB free: two variants with coverage builds do not fit side by side.
+    [[ -n "${CI:-}" ]] && rm -rf "$OUT/$dir/target"
   fi
   echo "::endgroup::"
 }

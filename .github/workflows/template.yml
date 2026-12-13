@@ -30,6 +30,10 @@ jobs:
           persist-credentials: false
           # Copier renders from the git history of this repo.
           fetch-depth: 0
+      - name: Free disk space (two variants with coverage builds need ~20 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
       - name: Toolchain (template/rust-toolchain.toml)
         working-directory: template
         run: rustup toolchain install
