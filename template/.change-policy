@@ -34,3 +34,18 @@ FLAKY_RUNS=5
 MAX_FIX_ATTEMPTS=3
 # Lines passed back to the agent from a failed gate.
 ERROR_PATTERN='error|warning:|FAILED|panicked|failed|expected|violation|BLOCKED'
+
+# --- Change review (docs/references/change-review.md): scripts/review-pack.sh, check-pr-description.sh ---
+# Test files in the review pack (shown as their own layer, described in "## Testing").
+REVIEW_TEST_PATTERN='^crates/[^/]+/tests/|^tests/'
+# Architecture layers top-down ("Name|regex" per line, first match wins); the rest is "Other".
+REVIEW_LAYERS='API: handlers, hosting|^crates/api/
+Application: use cases|^crates/application/
+Domain|^crates/domain/
+Infrastructure: persistence, outbox|^crates/infrastructure/|^migrations/
+Build, deploy, config|^(Dockerfile|compose\.yaml|Cargo\.toml|[^/]+\.toml|\.cargo/)'
+# Paths the reviewer must look at first whatever their size (grep -Ei); gate config and dependency manifests
+# are added automatically.
+RISK_PATTERN='auth|security|permission|polic|tenant|^migrations/|database|outbox|hosting|docs/api/openapi\.json|Dockerfile|compose\.yaml'
+# Generated files left out of the review pack and the PR description check.
+REVIEW_EXCLUDE_PATTERN='^Cargo\.lock$|^\.sqlx/'

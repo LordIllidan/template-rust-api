@@ -120,6 +120,14 @@ image tag="[[ project_name ]]:local":
 policy base="":
     bash scripts/check-change-policy.sh {{base}}
 
+# Review pack for the human reviewer: review-first files, change map by layer, tests (docs/references/change-review.md)
+review-pack base="":
+    bash scripts/review-pack.sh {{base}}
+
+# Check a PR description file: every changed file, test and review-first path explained
+pr-description file base="":
+    bash scripts/check-pr-description.sh {{file}} {{base}}
+
 # New tests must fail on the base code (test-first) and pass FLAKY_RUNS times in a row (not flaky)
 new-tests base="":
     bash scripts/check-new-tests.sh {{base}}
