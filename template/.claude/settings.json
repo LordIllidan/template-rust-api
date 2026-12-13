@@ -1,6 +1,18 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-paths.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
@@ -61,7 +73,13 @@
       "Bash(cargo install:*)",
       "Bash(sqlx database drop:*)",
       "Bash(sqlx database reset:*)",
-      "Bash(sqlx migrate revert:*)"
+      "Bash(sqlx migrate revert:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh label:*)",
+      "Bash(gh issue edit:*)",
+      "Bash(git commit --no-verify:*)",
+      "Bash(git push --no-verify:*)",
+      "Bash(LEFTHOOK=0:*)"
     ],
     "ask": [
       "Edit(./Cargo.toml)",
@@ -78,7 +96,9 @@
       "Edit(./docs/api/**)",
       "Edit(./.opengrep/**)",
       "Edit(./lefthook.yml)",
-      "Edit(./.claude/**)"
+      "Edit(./.claude/**)",
+      "Edit(./.change-policy)",
+      "Edit(./scripts/check-*)"
     ]
   }
 }

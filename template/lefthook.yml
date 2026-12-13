@@ -16,5 +16,8 @@ pre-commit:
 
 pre-push:
   commands:
+    policy:
+      # Same deterministic change policy as CI (edited tests, skips, suppressions, gate config, deps, size).
+      run: just policy
     check-fast:
       run: just check-fast

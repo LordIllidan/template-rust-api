@@ -48,3 +48,17 @@
 - No TODO comments: record debt in `docs/exec-plans/tech-debt.md`.
 - Don't edit `.copier-answers.yml` or CI workflows; template updates arrive via `copier update`.
 - Repeated review feedback should become a clippy ban, an Opengrep rule or an architecture test, not a new line here.
+
+## Agent harness (docs/references/agent-harness.md)
+
+- Test first: write the test, run it and see it FAIL for the right reason, then implement (CI checks that new
+  test files fail on the base code). Characterization tests of existing behaviour come first when you touch
+  untested code; say so in the PR (`approved:characterization`).
+- Never edit, delete, skip or weaken existing tests, and never touch gate configuration, to get green. If a
+  test or rule looks wrong, stop and ask a human (the PreToolUse hook and `just policy` enforce this).
+- Security requirements are tests too (401/403, input validation, tenant isolation): write them test-first.
+- Keep changes small (`just policy` limits the diff size); split larger work into steps of an exec plan.
+- New dependencies need a human: name the package, why, and that it exists and is maintained.
+- After 3 failed fix attempts the Stop hook hands over to the human: explain what you tried instead of
+  trying a fourth variant.
+- Repeated mistakes become gates: use the `improve-gates` skill.

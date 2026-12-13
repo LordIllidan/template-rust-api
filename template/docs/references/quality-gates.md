@@ -39,3 +39,8 @@
 | SAST | Opengrep (community Rust rules + `.opengrep/rust.yml`), CodeQL (needs GHAS on private repos) | PR |
 | CI / container config | zizmor, actionlint, hadolint | PR |
 | Runtime hardening | distroless non-root image, auth required by default, problem details without internals, rustls only | image job, integration tests |
+
+## Agent harness
+
+Gates against "fake green" (edited/skipped tests, suppressions, gate changes, new dependencies, oversized
+changes, tests that never failed, flaky tests, endless fix loops): [agent-harness.md](agent-harness.md).

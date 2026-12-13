@@ -1,0 +1,61 @@
+# Agent harness gates on pull requests (docs/references/agent-harness.md). Independent of the agent: hooks
+# can be skipped locally, CI cannot. Humans approve intended exceptions with labels approved:<kind>
+# (tests, suppressions, gates, dependencies, size, characterization); relabeling re-runs the checks.
+name: change-policy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: change-policy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: change policy (tests, suppressions, gates, dependencies, size)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check change policy against the base branch
+        run: bash scripts/check-change-policy.sh "origin/${BASE_REF}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          CHANGE_POLICY_APPROVED: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+
+  new-tests:
+    name: new tests (fail first on base code, not flaky)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: just,cargo-llvm-cov,cargo-deny,cargo-machete
+      - name: Fetch (Cargo.lock must be committed and up to date)
+        run: |
+          cargo fetch --locked || {
+            echo "Cargo.lock missing or outdated: run 'cargo fetch' locally and commit Cargo.lock."
+            exit 1
+          }
+      - name: Test-first and flakiness checks for new or changed tests
+        run: bash scripts/check-new-tests.sh "origin/${BASE_REF}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          CHANGE_POLICY_APPROVED: ${{ join(github.event.pull_request.labels.*.name, ',') }}

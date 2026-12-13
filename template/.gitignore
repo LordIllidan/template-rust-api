@@ -8,3 +8,4 @@ mutants.out.old/
 !.env.example
 .idea/
 .vscode/
+.claude/state/

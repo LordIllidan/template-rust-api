@@ -114,3 +114,16 @@ image tag="[[ project_name ]]:local":
     docker build -t {{tag}} .
     docker run --rm -d -p 8080:8080 -e DATABASE_URL=postgres://unused@localhost/unused --name [[ project_name ]]-smoke {{tag}}
     sh -c 'for i in $(seq 1 20); do curl -sf http://localhost:8080/healthz/live && break; sleep 1; done; status=$?; docker stop [[ project_name ]]-smoke >/dev/null; exit $status'
+
+# Change policy vs main: edited/removed tests, skips, suppressions, gate config, dependencies, size
+# (docs/references/agent-harness.md). A human approves exceptions with PR labels approved:<kind>.
+policy base="":
+    bash scripts/check-change-policy.sh {{base}}
+
+# New tests must fail on the base code (test-first) and pass FLAKY_RUNS times in a row (not flaky)
+new-tests base="":
+    bash scripts/check-new-tests.sh {{base}}
+
+# Run only the given integration test modules crates/<crate>/tests/<binary>/<module>.rs (used by scripts/check-new-tests.sh)
+test-files +files:
+    sh -c 'set -f; for f in "$@"; do crate=$(echo "$f" | cut -d/ -f2); bin=$(echo "$f" | cut -d/ -f4); cargo test -p "$crate" --test "$bin" --locked -- "$(basename "$f" .rs)::" || exit 1; done' _ {{files}}
